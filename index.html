@@ -167,21 +167,28 @@ render();
 <script>
 const firebaseConfig = { apiKey: "AIzaSyBvjGzB31vJczutg-QoH-Y1W1cHLCG08f8", authDomain: "cd-oquendo-lv.firebaseapp.com", databaseURL: "https://cd-oquendo-lv-default-rtdb.firebaseio.com", projectId: "cd-oquendo-lv", storageBucket: "cd-oquendo-lv.firebasestorage.app", messagingSenderId: "538356097863", appId: "1:538356097863:web:fbae9d7f2506946cd06262" };
 firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-const nubeRef = db.ref('UCA_OQUENDO_LV/uca_config');
-function guardarNubeParche(){
-  let d = { turno: document.getElementById('turnoSel')?.value || '', transito: document.getElementById('transito')?.value || '', tope: document.getElementById('tope')?.value || '', capN1: document.getElementById('capN1')?.textContent || '', capN2: document.getElementById('capN2')?.textContent || '', fecha: new Date().toISOString() };
-  nubeRef.set(d);
+const nubeRef2 = firebase.database().ref('UCA_OQUENDO_LV/uca_config');
+function buscarTransito(){
+  let el = document.getElementById('transito');
+  if(el) return el;
+  let inputs = document.querySelectorAll('input');
+  for(let i of inputs){ if((i.id||'').toLowerCase().includes('transit')) return i; }
+  for(let i of inputs){ let p = i.parentElement ? i.parentElement.textContent : ''; if(p.includes('TRÁNSITO') || p.includes('TRANSITO')) return i; }
+  return null;
 }
-['transito','tope','turnoSel'].forEach(id=>{ let el=document.getElementById(id); if(el) el.addEventListener('input', guardarNubeParche); if(el) el.addEventListener('change', guardarNubeParche); });
-['capN1','capN2'].forEach(id=>{ let el=document.getElementById(id); if(el) el.addEventListener('input', guardarNubeParche); });
-nubeRef.on('value', (snap)=>{
-  let d = snap.val(); if(!d) return;
-  if(d.transito && document.getElementById('transito').value != d.transito) document.getElementById('transito').value = d.transito;
-  if(d.tope && document.getElementById('tope').value != d.tope) document.getElementById('tope').value = d.tope;
-  if(d.turno && document.getElementById('turnoSel').value != d.turno) document.getElementById('turnoSel').value = d.turno;
-  if(typeof recalc === 'function') recalc();
-  if(typeof render === 'function') render();
-});
+function aplicarFirebase(d){
+  let t = buscarTransito();
+  if(t && d.transito != null && String(t.value) != String(d.transito)){
+    t.value = d.transito;
+    t.dispatchEvent(new Event('input', {bubbles:true}));
+    t.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+  if(typeof recalc === 'function') try{ recalc(); }catch(e){}
+}
+nubeRef2.on('value', (snap)=>{ let d = snap.val(); if(!d) return; aplicarFirebase(d); setTimeout(()=>aplicarFirebase(d), 1000); setTimeout(()=>aplicarFirebase(d), 3000); });
+setInterval(()=>{
+  let t = buscarTransito();
+  if(t){ t.addEventListener('input', ()=>{ nubeRef2.set({ transito: t.value, fecha: new Date().toISOString() }); }); }
+}, 2000);
 </script>
 </body></html>
