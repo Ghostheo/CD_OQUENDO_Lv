@@ -40,7 +40,7 @@ body.captura .hide-captura{display:none!important}body.captura header p{display:
 <div class="fila-salir"><button id="btnSalirCaptura" class="btn" onclick="salirCaptura()">✕ SALIR</button></div>
 <div class="card"><h3>OCUPABILIDAD POR POSICION</h3>
 <table>
-<tr class="topbar"><td colspan="2" style="text-align:left">CD OQUENDO Lv - UCA</td><td id="fecha">27/11/2026</td><td colspan="2">TURNO <select id="turnoSel" onchange="guardarNube()"><option>TURNO 1</option><option selected>TURNO 2</option><option>TURNO 3</option></select></td><td colspan="3" style="text-align:right"><span id="corte">CORTE 19:13:56</span></td></tr>
+<tr class="topbar"><td colspan="2" style="text-align:left">CD OQUENDO Lv - UCA</td><td id="fecha">29/11/2026</td><td colspan="2">TURNO <select id="turnoSel" onchange="guardarNube()"><option>TURNO 1</option><option selected>TURNO 2</option><option>TURNO 3</option></select></td><td colspan="3" style="text-align:right"><span id="corte">CORTE 00:00:00</span></td></tr>
 <tr><th style="text-align:left">NAVE</th><th style="text-align:left">ALMACEN</th><th>ALMACENAMIENTO</th><th>CAPACIDAD<br>NOMINAL ✏️</th><th>AL 98%</th><th>STOCK<br>OCUPADO</th><th>UBICACIONES<br>LIBRES</th><th>% OCUPABILIDAD<br>OCUPABILIDAD</th></tr>
 <tr><td style="text-align:left"><b>NAVE 1</b></td><td style="text-align:left">REFRIGERADOS</td><td>-</td><td contenteditable="true" id="capN1" oninput="recalc();guardarNube()" style="font-weight:bold">0</td><td id="al98N1">0.0</td><td class="yellow" id="cN1">0.0</td><td class="yellow" id="lN1">0.0</td><td class="black" id="pN1">0.0%</td></tr>
 <tr><td style="text-align:left"><b>NAVE 2</b></td><td style="text-align:left">ABARROTES</td><td>-</td><td contenteditable="true" id="capN2" oninput="recalc();guardarNube()" style="font-weight:bold">12600</td><td id="al98N2">12,348.0</td><td class="yellow" id="cN2">0.0</td><td class="yellow" id="lN2">12,348.0</td><td class="black" id="pN2">0.0%</td></tr>
@@ -61,44 +61,43 @@ body.captura .hide-captura{display:none!important}body.captura header p{display:
 <div id="baseBox" style="margin-top:10px"><textarea id="txtBase"></textarea><button class="btn btn-purple" onclick="guardarBase()">💾 GUARDAR EN BASE MADRE</button><div class="row" style="margin-top:8px"><button class="btn btn-gray" onclick="exportarBase()">📤 EXPORTAR / COPIAR BASE MADRE</button><button class="btn btn-gray" onclick="document.getElementById('txtBase').value=''">🧹 LIMPIAR</button></div><div class="row" style="margin-top:8px"><button class="btn btn-red" onclick="mostrarMalos()">🔧 VER CÓDIGOS EN 1 x 1 QUE INFLAN EL UCA</button></div><div id="msgBase" style="font-weight:bold;margin-top:8px"></div><div id="malosBox" style="display:none;background:#fef2f2;border:1px solid #fecaca;padding:8px;border-radius:8px;margin-top:8px;font-size:12px"></div></div>
 </div>
 <div class="card hide-captura" style="padding:10px"><h3 style="margin:-10px -10px 10px;border-radius:10px 10px 0 0">TOP 10 REAL - MB52 x MAESTRO</h3><div id="top10"></div></div>
-<div class="card hide-captura" style="padding:10px"><h3 style="margin:-10px -10px 10px;border-radius:10px 10px 0 0">DETALLE CORREGIDO - CAJAS Y PALLETS REALES | <span id="countDet">16</span> CÓDIGOS | 7 ACTIVOS EXCLUIDOS</h3><input class="search" id="busc" placeholder="🔍 Buscar... Ej: 1001169 o SAN MATEO" oninput="render()"><div style="overflow:auto"><table><thead><tr><th>CODIGO</th><th>DESCRIPCION</th><th>STOCK LIBRE</th><th>U x C</th><th>C x P</th><th>UND x PAL</th><th>CAJAS</th><th>PALLETS</th><th>ALMACEN</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<div class="card hide-captura" style="padding:10px"><h3 style="margin:-10px -10px 10px;border-radius:10px 10px 0 0">DETALLE CORREGIDO - CAJAS Y PALLETS REALES | <span id="countDet">16</span> CÓDIGOS</h3><input class="search" id="busc" placeholder="🔍 Buscar... Ej: 1001169 o SAN MATEO" oninput="render()"><div style="overflow:auto"><table><thead><tr><th>CODIGO</th><th>DESCRIPCION</th><th>STOCK LIBRE</th><th>U x C</th><th>C x P</th><th>UND x PAL</th><th>CAJAS</th><th>PALLETS</th><th>ALMACEN</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBvjGzB31vJczutg-QoH-Y1W1cHLCG08f8",
-  authDomain: "cd-oquendo-lv.firebaseapp.com",
-  databaseURL: "https://cd-oquendo-lv-default-rtdb.firebaseio.com",
-  projectId: "cd-oquendo-lv",
-  storageBucket: "cd-oquendo-lv.firebasestorage.app",
-  messagingSenderId: "538356097863",
-  appId: "1:538356097863:web:fbae9d7f2506946cd06262"
-};
-firebase.initializeApp(firebaseConfig);
+if(!firebase.apps.length){
+  firebase.initializeApp({ apiKey: "AIzaSyBvjGzB31vJczutg-QoH-Y1W1cHLCG08f8", authDomain: "cd-oquendo-lv.firebaseapp.com", databaseURL: "https://cd-oquendo-lv-default-rtdb.firebaseio.com", projectId: "cd-oquendo-lv", storageBucket: "cd-oquendo-lv.firebasestorage.app", messagingSenderId: "538356097863", appId: "1:538356097863:web:fbae9d7f2506946cd06262" });
+}
 const db = firebase.database();
 const nubeRef = db.ref('UCA_OQUENDO_LV/uca_config');
-let guardando = false;
-async function guardarNube(){
-  let datos = {turno: document.getElementById('turnoSel').value, transito: document.getElementById('transito').value, tope: document.getElementById('tope').value, capN1: document.getElementById('capN1').textContent.trim(), capN2: document.getElementById('capN2').textContent.trim(), fecha: new Date().toISOString()};
-  localStorage.setItem('uca_config', JSON.stringify(datos));
-  if(guardando) return; guardando = true;
-  try{ await nubeRef.set(datos); document.getElementById('syncMsg').textContent = "Sincronizando en Vivo ● " + new Date().toLocaleTimeString(); }catch(e){ document.getElementById('syncMsg').textContent = "Sincronizando en Vivo ●"; }
-  setTimeout(()=>{guardando=false},1000);
+let soyYoGuardando = false;
+let ultimaFechaNube = "";
+function guardarNube(){
+  if(soyYoGuardando) return;
+  let datos = { turno: document.getElementById('turnoSel').value, transito: document.getElementById('transito').value, tope: document.getElementById('tope').value, capN1: document.getElementById('capN1').textContent.trim(), capN2: document.getElementById('capN2').textContent.trim(), fecha: new Date().toISOString() };
+  ultimaFechaNube = datos.fecha;
+  nubeRef.set(datos).then(()=>{ document.getElementById('syncMsg').textContent = "Sincronizando en Vivo ● " + new Date().toLocaleTimeString(); }).catch(()=>{});
 }
-async function cargarNube(){
-  let local = JSON.parse(localStorage.getItem('uca_config') || 'null');
-  if(local) aplicarConfig(local);
+function aplicarConfig(d){
+  if(!d) return;
+  soyYoGuardando = true;
+  if(d.turno) document.getElementById('turnoSel').value = d.turno;
+  if(d.transito != null) document.getElementById('transito').value = d.transito;
+  if(d.tope != null) document.getElementById('tope').value = d.tope;
+  if(d.capN1) document.getElementById('capN1').textContent = d.capN1;
+  if(d.capN2) document.getElementById('capN2').textContent = d.capN2;
+  setTimeout(()=>{ soyYoGuardando = false; }, 500);
+  if(typeof render === 'function') render();
+}
+function cargarNube(){
   nubeRef.on('value', (snap)=>{
-    let datos = snap.val();
-    if(!datos) return;
-    let guardado = JSON.parse(localStorage.getItem('uca_config')||'{}');
-    if(datos.fecha === guardado.fecha) return;
-    aplicarConfig(datos);
-    document.getElementById('syncMsg').textContent = "Sincronizando en Vivo ●";
+    let d = snap.val(); if(!d) return;
+    if(d.fecha === ultimaFechaNube) return;
+    ultimaFechaNube = d.fecha;
+    aplicarConfig(d);
   });
 }
-function aplicarConfig(d){ if(!d) return; if(d.turno) document.getElementById('turnoSel').value = d.turno; if(d.transito) document.getElementById('transito').value = d.transito; if(d.tope) document.getElementById('tope').value = d.tope; if(d.capN1) document.getElementById('capN1').textContent = d.capN1; if(d.capN2) document.getElementById('capN2').textContent = d.capN2; localStorage.setItem('uca_config', JSON.stringify(d)); if(typeof render === 'function') render(); }
 function reloj(){let a=new Date();let d=String(a.getDate()).padStart(2,'0')+'/'+String(a.getMonth()+1).padStart(2,'0')+'/'+a.getFullYear();let h=a.getHours();document.getElementById('fecha').textContent=d;document.getElementById('corte').textContent='CORTE '+String(h).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0')+':'+String(a.getSeconds()).padStart(2,'0');}
 reloj();setInterval(reloj,1000);
 function gaugeSVG(pct120){
@@ -108,13 +107,6 @@ const DEFAULT_BASE={"1004891":{desc:"GLORIA LECHE EVAP X 400ML 24U",ucaja:24,cpa
 const DEFAULT_STOCK={"1004891":3678300,"1005271":1475198,"1001169":2526827,"1001155":2270880,"1004893":2189000,"1004895":2023000,"1001101":2225840,"1001230":1929000,"1001151":1911000,"1001158":1846000,"1001273":2112,"1001851":6500,"10506391":1250000};
 let base=JSON.parse(localStorage.getItem('baseMadre')||localStorage.getItem('uca_base')||'null')||DEFAULT_BASE;
 function limpiarAlm(a){ a=String(a||'').toUpperCase(); if(a.includes('REFRIGERADO')) return 'REFRIGERADOS'; if(a.includes('ABARROTE')) return 'ABARROTES'; return a.split('-').pop().trim(); }
-(function repararMalos(){
-  let cambio=false;
-  if(base["1001541"]){ base["1001541"]={desc:"GLORIA LECHE QUI",ucaja:24,cpallet:88,alm:"ABARROTES"}; cambio=true; }
-  if(base["1001543"]){ base["1001543"]={desc:"GLORIA LECHE QUI",ucaja:48,cpallet:40,alm:"ABARROTES"}; cambio=true; }
-  Object.keys(base).forEach(k=>{ let b=base[k]; let almLimpio=limpiarAlm(b.alm); if(almLimpio!==b.alm){ b.alm=almLimpio; cambio=true; } });
-  if(cambio){ localStorage.setItem('baseMadre',JSON.stringify(base)); localStorage.setItem('uca_base',JSON.stringify(base)); }
-})();
 let stock=JSON.parse(localStorage.getItem('stockMB52')||localStorage.getItem('uca_stock')||'null')||DEFAULT_STOCK;
 function norm(c){c=String(c||'').trim();if(c.length<=4)return '100'+c;if(c.length==6)return '10'+c;return c;}
 function soloNum(s){let m=String(s||'').match(/[0-9]+(\.[0-9]+)?/);return m?parseFloat(m[0]):1;}
@@ -133,8 +125,8 @@ function recalc(){
   document.getElementById('capTot').textContent=capT.toLocaleString();
   document.getElementById('al98Tot').textContent=al98.toFixed(1);
   let al98N1=cap1*tope/100, al98N2=cap2*tope/100;
-  let elN1=document.getElementById('al98N1'); if(elN1) elN1.textContent=al98N1.toFixed(1);
-  let elN2=document.getElementById('al98N2'); if(elN2) elN2.textContent=al98N2.toFixed(1);
+  document.getElementById('al98N1').textContent=al98N1.toFixed(1);
+  document.getElementById('al98N2').textContent=al98N2.toFixed(1);
   document.getElementById('cTot').textContent=tot.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
   document.getElementById('lN1').textContent=(al98N1-c1).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
   document.getElementById('lN2').textContent=(al98N2-c2).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -161,34 +153,5 @@ function render(){
 }
 cargarNube();
 render();
-</script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-<script>
-const firebaseConfig = { apiKey: "AIzaSyBvjGzB31vJczutg-QoH-Y1W1cHLCG08f8", authDomain: "cd-oquendo-lv.firebaseapp.com", databaseURL: "https://cd-oquendo-lv-default-rtdb.firebaseio.com", projectId: "cd-oquendo-lv", storageBucket: "cd-oquendo-lv.firebasestorage.app", messagingSenderId: "538356097863", appId: "1:538356097863:web:fbae9d7f2506946cd06262" };
-firebase.initializeApp(firebaseConfig);
-const nubeRef2 = firebase.database().ref('UCA_OQUENDO_LV/uca_config');
-function buscarTransito(){
-  let el = document.getElementById('transito');
-  if(el) return el;
-  let inputs = document.querySelectorAll('input');
-  for(let i of inputs){ if((i.id||'').toLowerCase().includes('transit')) return i; }
-  for(let i of inputs){ let p = i.parentElement ? i.parentElement.textContent : ''; if(p.includes('TRÁNSITO') || p.includes('TRANSITO')) return i; }
-  return null;
-}
-function aplicarFirebase(d){
-  let t = buscarTransito();
-  if(t && d.transito != null && String(t.value) != String(d.transito)){
-    t.value = d.transito;
-    t.dispatchEvent(new Event('input', {bubbles:true}));
-    t.dispatchEvent(new Event('change', {bubbles:true}));
-  }
-  if(typeof recalc === 'function') try{ recalc(); }catch(e){}
-}
-nubeRef2.on('value', (snap)=>{ let d = snap.val(); if(!d) return; aplicarFirebase(d); setTimeout(()=>aplicarFirebase(d), 1000); setTimeout(()=>aplicarFirebase(d), 3000); });
-setInterval(()=>{
-  let t = buscarTransito();
-  if(t){ t.addEventListener('input', ()=>{ nubeRef2.set({ transito: t.value, fecha: new Date().toISOString() }); }); }
-}, 2000);
 </script>
 </body></html>
